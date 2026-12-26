@@ -11,9 +11,10 @@ pub enum Tool {
     TaskMgr,
     PhotoView,
     WizTree,
+    WindowControls,
 }
 
-pub const TOOLS: [Tool; 6] = [Tool::Search, Tool::Topbar, Tool::Explorer, Tool::TaskMgr, Tool::PhotoView, Tool::WizTree];
+pub const TOOLS: [Tool; 7] = [Tool::Search, Tool::Topbar, Tool::Explorer, Tool::TaskMgr, Tool::PhotoView, Tool::WizTree, Tool::WindowControls];
 
 pub(crate) fn program_file(rel: &str) -> PathBuf {
     PathBuf::from(crate::launch::program_files_dir()).join(rel)
@@ -36,6 +37,7 @@ impl Tool {
             Tool::TaskMgr => "rtaskmgr-win32",
             Tool::PhotoView => "photoview",
             Tool::WizTree => "wiztree",
+            Tool::WindowControls => "window-controls",
         }
     }
     pub fn from_id(s: &str) -> Option<Tool> {
@@ -49,6 +51,7 @@ impl Tool {
             Tool::TaskMgr => t!("Диспетчер задач (rtaskmgr)", "Task manager (rtaskmgr)", ja: "タスクマネージャー (rtaskmgr)", pt: "Gerenciador de tarefas (rtaskmgr)", zh: "任务管理器 (rtaskmgr)", es: "Administrador de tareas (rtaskmgr)", tw: "工作管理員 (rtaskmgr)", uk: "Диспетчер завдань (rtaskmgr)"),
             Tool::PhotoView => t!("Просмотр фото (photoview)", "Photo viewer (photoview)", ja: "フォトビューアー (photoview)", pt: "Visualizador de fotos (photoview)", zh: "图片查看器 (photoview)", es: "Visor de fotos (photoview)", tw: "相片檢視器 (photoview)", uk: "Перегляд фото (photoview)"),
             Tool::WizTree => t!("Анализ диска (wiztree)", "Disk analysis (wiztree)", ja: "ディスク分析 (wiztree)", pt: "Análise de disco (wiztree)", zh: "磁盘分析 (wiztree)", es: "Análisis de disco (wiztree)", tw: "磁碟分析 (wiztree)", uk: "Аналіз диска (wiztree)"),
+            Tool::WindowControls => t!("Управление окнами (window-controls)", "Window controls (window-controls)", ja: "ウィンドウ制御 (window-controls)", pt: "Controlo de janelas (window-controls)", zh: "窗口控制 (window-controls)", es: "Controles de ventana (window-controls)", tw: "視窗控制 (window-controls)", uk: "Керування вікнами (window-controls)"),
         }
     }
     pub fn glyph(self) -> &'static str {
@@ -59,6 +62,7 @@ impl Tool {
             Tool::TaskMgr => "\u{E9D9}",
             Tool::PhotoView => "\u{E91B}",
             Tool::WizTree => "\u{EDA2}",
+            Tool::WindowControls => "\u{E739}",
         }
     }
     /// COLORREF, the same as the installer's tiles.
@@ -71,6 +75,7 @@ impl Tool {
             Tool::TaskMgr => c(48, 209, 88),
             Tool::PhotoView => c(255, 55, 95),
             Tool::WizTree => c(191, 90, 242),
+            Tool::WindowControls => c(80, 210, 220),
         }
     }
     pub fn is_installed(self) -> bool {
@@ -85,6 +90,7 @@ impl Tool {
                     || std::fs::read(program_file(r"wiztree\wiztree.exe"))
                         .is_ok_and(|b| b.windows(12).any(|w| w == b"WinRust Disk"))
             }
+            Tool::WindowControls => pf(r"window-controls\window-controls.exe"),
         }
     }
 }
@@ -178,6 +184,12 @@ actions! {
     DiskUp, "wiztree.up", WizTree, false, (0, 0x08), ("На уровень вверх", "Up one level", "上の階層へ", "Subir um nível", "返回上级", "移至上一層", "На рівень угору", "Subir un nivel");
     DiskRefresh, "wiztree.refresh", WizTree, false, (0, 0x74), ("Сканировать заново", "Rescan", "再スキャン", "Examinar novamente", "重新扫描", "重新掃描", "Сканувати заново", "Volver a analizar");
     DiskNextDrive, "wiztree.next_drive", WizTree, false, (0, 0x09), ("Следующий диск", "Next drive", "次のドライブ", "Próxima unidade", "下一个驱动器", "下一個磁碟機", "Наступний диск", "Unidad siguiente");
+    WinBorderless, "window.borderless", WindowControls, true, (W, 0x42), ("Без рамки", "Toggle borderless", "枠なしに切り替え", "Alternar sem bordas", "切换无边框", "切換無邊框", "Без рамки", "Alternar sin bordes");
+    WinMaxVert, "window.max_vert", WindowControls, true, (W | C, 0x56), ("Во всю высоту", "Maximize vertically", "縦に最大化", "Maximizar verticalmente", "垂直最大化", "垂直最大化", "На всю висоту", "Maximizar verticalmente");
+    WinMaxHoriz, "window.max_horiz", WindowControls, true, (W | C, 0x48), ("Во всю ширину", "Maximize horizontally", "横に最大化", "Maximizar horizontalmente", "水平最大化", "水平最大化", "На всю ширину", "Maximizar horizontalmente");
+    WinAlwaysOnTop, "window.always_on_top", WindowControls, true, (W | C, 0x54), ("Поверх всех окон", "Always on top", "常に最前面に表示", "Sempre no topo", "总是置顶", "總是置頂", "Повікверху", "Siempre arriba");
+    WinCenter, "window.center", WindowControls, true, (W | C, 0x43), ("По центру экрана", "Center on screen", "画面の中央に配置", "Centralizar no ecrã", "屏幕居中", "螢幕居中", "По центру екрана", "Centrar en pantalla");
+    WinTransparency, "window.transparency", WindowControls, true, (W | C, 0x59), ("Прозрачность окна", "Toggle transparency", "透明度の切り替え", "Alternar transparência", "切换透明度", "切換透明度", "Прозорість вікна", "Alternar transparencia");
 }
 
 pub type Table = [Shortcut; ALL.len()];
